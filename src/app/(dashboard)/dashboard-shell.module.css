@@ -1,0 +1,304 @@
+.accountMenuWrap {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.accountTrigger {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--theme-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--theme-surface), transparent 12%);
+  color: var(--theme-foreground);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    padding 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    gap 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accountTrigger:hover {
+  border-color: color-mix(in srgb, var(--theme-primary), var(--theme-border) 35%);
+  background: var(--theme-surface-muted);
+}
+
+.accountTrigger[data-state="open"] {
+  border-color: var(--theme-primary);
+  background: var(--theme-primary-soft);
+}
+
+.accountAvatar {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+}
+
+.accountAvatarFallback {
+  border-radius: 9px;
+  background: var(--theme-success-soft);
+  color: #50613a;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.accountCopy {
+  display: grid;
+  min-width: 0;
+  max-width: 180px;
+  flex: 1;
+  gap: 2px;
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    max-width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accountCopy strong {
+  overflow: hidden;
+  color: var(--theme-foreground);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountCopy small {
+  overflow: hidden;
+  color: var(--theme-foreground-muted);
+  font-size: 9.5px;
+  font-weight: 480;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountChevron {
+  max-width: 16px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  color: var(--theme-foreground-muted);
+  opacity: 1;
+  transition:
+    max-width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accountTooltip {
+  width: max(var(--radix-popover-trigger-width), 228px);
+  max-width: calc(100vw - 24px);
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--theme-border);
+  border-radius: 14px;
+  background: var(--theme-surface);
+  color: var(--theme-foreground);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--theme-foreground), transparent 86%);
+}
+
+.accountTooltipHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+}
+
+.accountTooltipIdentity {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.accountTooltipIdentity strong {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountTooltipIdentity small {
+  overflow: hidden;
+  color: var(--theme-foreground-muted);
+  font-size: 9.5px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountTooltipDivider {
+  height: 1px;
+  margin: 2px 4px;
+  background: var(--theme-border);
+}
+
+.accountTooltipActions {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+}
+
+.accountSignOutForm {
+  width: 100%;
+  margin: 0;
+}
+
+.accountMenuButton {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--theme-foreground);
+  font-size: 11.5px;
+  font-weight: 540;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.accountMenuButton:hover {
+  background: var(--theme-surface-muted);
+}
+
+.accountMenuButton:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 1px;
+}
+
+.accountMenuButton > svg {
+  flex: 0 0 auto;
+  color: var(--theme-foreground-muted);
+}
+
+.accountMenuHint {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--theme-surface-muted);
+  color: var(--theme-foreground-muted);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.accountPendingNotice {
+  margin: 2px 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--theme-primary-soft);
+  color: var(--theme-primary-link);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.accountSignOutButton {
+  color: var(--theme-danger-foreground, #873d38);
+}
+
+.accountSignOutButton > svg {
+  color: currentColor;
+}
+
+.accountSignOutButton:hover {
+  background: color-mix(in srgb, var(--theme-danger), transparent 90%);
+  color: var(--theme-danger, #b95c57);
+}
+
+.themeMenu {
+  position: relative;
+  flex: 0 0 auto;
+  margin-left: 2px;
+}
+
+.themeMenu > summary {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  border: 1px solid var(--theme-border);
+  border-radius: 10px;
+  color: var(--theme-foreground);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.themeMenu > summary::-webkit-details-marker { display: none; }
+.themeMenu > summary:hover { background: var(--theme-surface-muted); border-color: var(--theme-primary); }
+.themeMenu[open] > summary { background: var(--theme-primary-soft); border-color: var(--theme-primary); }
+
+.themePopover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(310px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid var(--theme-border);
+  border-radius: 16px;
+  background: var(--theme-surface);
+  box-shadow: 0 16px 45px color-mix(in srgb, var(--theme-foreground), transparent 86%);
+}
+
+.themePopover :global(.theme-panel) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+@media (max-width: 760px) {
+  .sidebar { padding: 11px 18px; }
+
+  .sidebar :global(.dashboard-nav) {
+    display: flex;
+    gap: 4px;
+    margin: 12px 0 0;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+
+  .sidebar :global(.dashboard-nav .nav-label),
+  .sidebar :global(.dashboard-nav-note) { display: none; }
+
+  .sidebar :global(.dashboard-nav .nav-link) {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .accountMenuWrap {
+    margin-top: 10px;
+    padding-top: 0;
+  }
+
+  .accountTrigger {
+    padding: 7px 10px;
+  }
+}
