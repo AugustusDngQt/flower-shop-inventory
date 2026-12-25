@@ -1,0 +1,249 @@
+.stage {
+  --loader-bg: var(--theme-background, #fbf8f6);
+  --loader-surface: var(--theme-surface, #ffffff);
+  --loader-fg: var(--theme-foreground, #302827);
+  --loader-muted: var(--theme-foreground-muted, #776d6b);
+  --loader-border: var(--theme-border, #eee5e2);
+  --loader-pink: var(--theme-primary, #d8a2a2);
+  --loader-pink-soft: var(--theme-primary-soft, #ffdcdc);
+  --loader-sage: var(--theme-success, #8ea66b);
+  --loader-sage-soft: var(--theme-success-soft, #eef2e7);
+
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 32px 24px;
+  overflow: hidden;
+  color: var(--loader-fg);
+}
+
+.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(640px 460px at 50% 44%, color-mix(in srgb, var(--loader-pink-soft), transparent 44%), transparent 72%),
+    radial-gradient(520px 380px at 52% 54%, color-mix(in srgb, var(--loader-sage-soft), transparent 52%), transparent 74%),
+    var(--loader-bg);
+}
+
+.fullscreen::before {
+  content: "";
+  position: absolute;
+  inset: 22px;
+  border-radius: 26px;
+  border: 1px solid color-mix(in srgb, var(--loader-border), transparent 24%);
+  pointer-events: none;
+}
+
+.content {
+  min-height: clamp(420px, 68vh, 640px);
+  border-radius: 20px;
+  background:
+    radial-gradient(520px 380px at 50% 42%, color-mix(in srgb, var(--loader-pink-soft), transparent 56%), transparent 72%),
+    radial-gradient(420px 320px at 52% 54%, color-mix(in srgb, var(--loader-sage-soft), transparent 62%), transparent 74%),
+    transparent;
+}
+
+.core {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: min(100%, 420px);
+  padding: 20px 16px;
+}
+
+.orbitStage {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 22px;
+}
+
+.ringsSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ringOuterGroup {
+  transform-origin: 100px 100px;
+  animation: spinCw 2.1s linear infinite;
+  animation-delay: var(--loader-phase, 0ms);
+}
+
+.ringInnerGroup {
+  transform-origin: 100px 100px;
+  animation: spinCw 1.55s cubic-bezier(0.45, 0.1, 0.55, 0.9) infinite;
+  animation-delay: var(--loader-phase, 0ms);
+}
+
+.logoBadge {
+  position: relative;
+  z-index: 2;
+  width: 102px;
+  height: 102px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--loader-surface);
+  border: 1px solid var(--loader-border);
+  box-shadow:
+    0 10px 28px color-mix(in srgb, var(--loader-pink), transparent 82%),
+    inset 0 0 0 5px color-mix(in srgb, var(--loader-pink-soft), transparent 55%);
+  animation: gentleBreathe 3.2s ease-in-out infinite;
+  animation-delay: var(--loader-phase, 0ms);
+  overflow: hidden;
+}
+
+.monogram {
+  display: block;
+  width: 66px;
+  height: 57px;
+  background-color: var(--loader-pink);
+  -webkit-mask: url("/assets/logo/JM-monogram-512-transparent.png") no-repeat center / contain;
+  mask: url("/assets/logo/JM-monogram-512-transparent.png") no-repeat center / contain;
+}
+
+.statusLine {
+  margin: 16px 0 0;
+  min-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--loader-muted);
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--loader-sage);
+  box-shadow: 0 0 0 3px var(--loader-sage-soft);
+  animation: dotPulse 1.8s ease-in-out infinite;
+  animation-delay: var(--loader-phase, 0ms);
+  flex: none;
+}
+
+.statusText {
+  background: linear-gradient(110deg, var(--loader-muted) 25%, var(--loader-fg) 48%, var(--loader-muted) 72%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: silkSweep 2.4s ease-in-out infinite;
+  animation-delay: var(--loader-phase, 0ms);
+}
+
+.progressWrap {
+  margin-top: 16px;
+  width: 180px;
+  display: grid;
+  gap: 7px;
+  justify-items: center;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 3.5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--loader-border), transparent 8%);
+  overflow: hidden;
+}
+
+.progressFill {
+  width: 48%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--loader-pink), var(--loader-sage));
+  animation: indeterminateGlide 2.1s ease-in-out infinite;
+  animation-delay: var(--loader-phase, 0ms);
+}
+
+.progressCaption {
+  font-size: 11px;
+  color: color-mix(in srgb, var(--loader-muted), transparent 16%);
+}
+
+@keyframes spinCw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gentleBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.028); }
+}
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes silkSweep {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+@keyframes indeterminateGlide {
+  0%, 100% { transform: translateX(-22%); }
+  50% { transform: translateX(130%); }
+}
+
+@media (max-width: 640px) {
+  .fullscreen::before {
+    inset: 12px;
+    border-radius: 18px;
+  }
+
+  .orbitStage {
+    width: 176px;
+    height: 176px;
+  }
+
+  .logoBadge {
+    width: 92px;
+    height: 92px;
+  }
+
+  .monogram {
+    width: 58px;
+    height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringOuterGroup,
+  .ringInnerGroup,
+  .logoBadge,
+  .statusDot,
+  .statusText,
+  .progressFill {
+    animation: none !important;
+  }
+
+  .statusText {
+    background: none;
+    color: var(--loader-muted);
+  }
+
+  .progressFill {
+    width: 65%;
+    transform: none;
+  }
+}
