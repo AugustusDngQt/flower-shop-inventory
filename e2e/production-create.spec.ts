@@ -1,0 +1,96 @@
+import { expect, test } from '@playwright/test'
+import { createClient } from '@supabase/supabase-js'
+import { createTestMaterial, getProduct, login } from './support/fixtures'
+import { readLocalSupabaseConfig } from './support/local-supabase'
+
+test('create a named product then add quantity with automatic recipe and flexible stock consumption', async ({ page }) => {
+  test.setTimeout(90_000)
+  const uid = crypto.randomUUID().slice(0, 8)
+  const name = `Bó mới ${uid}`
+  const material = await createTestMaterial({ name: `Hoa ${uid}`, quantity: 20, unit: 'cành', costPerUnit: 5000 })
+  const wrap = await createTestMaterial({ name: `Giấy ${uid}`, quantity: 10, unit: 'tờ', costPerUnit: 2000, usageMode: 'flexible' })
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  // Exercise the original HTTP browser limitation throughout creation and restocking.
+  await page.addInitScript(() => {
+    Object.defineProperty(Crypto.prototype, 'randomUUID', { value: undefined, configurable: true })
+  })
+  await login(page)
+  await page.goto('/production')
+  await page.getByRole('button', { name: 'Tạo sản phẩm', exact: true }).click()
+  let dialog = page.getByRole('dialog')
+  await expect(dialog.locator('#make-output-product')).toHaveCount(0)
+  await dialog.getByLabel('Tên sản phẩm', { exact: true }).fill(name)
+  await dialog.getByLabel('Số lượng sản phẩm thêm vào kho').fill('2')
+  await dialog.getByLabel('Giá bán mỗi đơn vị (đ)').fill('50000')
+  await dialog.locator('button[id^="make-in-mat-"]').click()
+  await page.getByRole('option').filter({ hasText: material.name }).click()
+  await dialog.locator('input[id^="make-in-qty-"]').fill('4')
+  await dialog.getByRole('button', { name: 'Thêm vật tư', exact: true }).click()
+  await dialog.locator('button[id^="make-fl-mat-"]').click()
+  await page.getByRole('option').filter({ hasText: wrap.name }).click()
+  await dialog.locator('input[id^="make-fl-qty-"]').fill('1')
+  await dialog.locator('input[id^="make-fl-reason-"]').fill('Gói bó hoa mới')
+  await page.screenshot({ path: test.info().outputPath('create-product.png'), fullPage: true })
+  await dialog.getByRole('button', { name: 'Tạo sản phẩm', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  expect((await getProduct(material.id)).quantity).toBe(16)
+  expect((await getProduct(wrap.id)).quantity).toBe(9)
+
+  const local = readLocalSupabaseConfig()
+  const admin = createClient(local.apiUrl, local.serviceRoleKey)
+  const { data: product, error } = await admin.from('inventory_items').select('id').eq('name', name).single()
+  expect(error).toBeNull()
+  expect((await getProduct(product!.id)).quantity).toBe(2)
+
+  // A fresh load must recover per-product usage from the persisted first batch.
+  await page.reload()
+  const card = page.locator('article').filter({ hasText: name })
+  await card.getByRole('button', { name: 'Thêm số lượng', exact: true }).click()
+  dialog = page.getByRole('dialog')
+  await expect(dialog.getByLabel('Sản phẩm làm thêm')).toHaveValue(name)
+  await expect(dialog.locator('input[id^="make-in-qty-"]')).toHaveValue('2')
+  await expect(dialog.locator('input[id^="make-fl-qty-"]')).toHaveValue('0.5')
+  await dialog.getByLabel('Số lượng sản phẩm thêm vào kho').fill('3')
+  await expect(dialog.locator('input[id^="make-in-qty-"]')).toHaveValue('6')
+  await expect(dialog.locator('input[id^="make-fl-qty-"]')).toHaveValue('1.5')
+  await page.screenshot({ path: test.info().outputPath('add-quantity.png'), fullPage: true })
+  // No manual material selection or reason entry is needed when adding quantity.
+  await dialog.getByRole('button', { name: 'Thêm số lượng', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  expect((await getProduct(material.id)).quantity).toBe(10)
+  expect((await getProduct(wrap.id)).quantity).toBe(7.5)
+  expect((await getProduct(product!.id)).quantity).toBe(5)
+
+  await card.getByRole('button', { name: 'Thêm số lượng', exact: true }).click()
+  dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Số lượng sản phẩm thêm vào kho').fill('100')
+  await dialog.getByRole('button', { name: 'Thêm số lượng', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toContainText('Tồn kho không đủ')
+  expect((await getProduct(product!.id)).quantity).toBe(5)
+  expect((await getProduct(material.id)).quantity).toBe(10)
+  expect((await getProduct(wrap.id)).quantity).toBe(7.5)
+  expect(errors).toEqual([])
+})
+
+test('employee can create a named product from an empty catalog', async ({ page }) => {
+  const name = `Bó nhân viên ${crypto.randomUUID().slice(0, 8)}`
+  const material = await createTestMaterial({ name: `Hoa cho ${name}`, quantity: 4, unit: 'cành' })
+  const { testUsers } = await import('./support/fixtures')
+  await login(page, testUsers.staff)
+  await page.goto('/production')
+  await page.getByRole('button', { name: 'Tạo sản phẩm', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Tên sản phẩm', { exact: true }).fill(name)
+  await dialog.locator('button[id^="make-in-mat-"]').click()
+  await page.getByRole('option').filter({ hasText: material.name }).click()
+  await dialog.locator('input[id^="make-in-qty-"]').fill('2')
+  await dialog.getByRole('button', { name: 'Tạo sản phẩm', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  const local = readLocalSupabaseConfig()
+  const admin = createClient(local.apiUrl, local.serviceRoleKey)
+  const { data, error } = await admin.from('inventory_items').select('id').eq('name', name).single()
+  expect(error).toBeNull()
+  expect((await getProduct(data!.id)).quantity).toBe(1)
+  expect((await getProduct(material.id)).quantity).toBe(2)
+})
