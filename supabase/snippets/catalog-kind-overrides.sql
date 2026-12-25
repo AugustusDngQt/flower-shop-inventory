@@ -1,0 +1,8 @@
+-- Use only after reviewing supabase/snippets/catalog-classification-report.sql
+-- on a disposable/local legacy database. Run this between migration
+-- 20261223105000 and 20261223110000, then retry the split migration.
+-- Keep one reason per reviewed item. Sales-only evidence is never enough.
+-- Example (replace the ID and reason, then run the statement locally):
+-- insert into public.catalog_kind_overrides (item_id, kind, reason)
+-- values ('00000000-0000-4000-8000-000000000000', 'material', 'Receipt and manual-use evidence; legacy sale flag is weak evidence.')
+-- on conflict (item_id) do update set kind = excluded.kind, reason = excluded.reason;
